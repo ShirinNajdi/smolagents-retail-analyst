@@ -28,6 +28,8 @@ kaggle datasets download -d manjeetsingh/retaildataset -p data --unzip   # or do
 
 Each log holds the question, the final answer, and every step: model output, code or tool call, observation, error and token usage.
 
+`logs/` and `outputs/` are not committed. The figure in `docs/` is a copy of the agent's plot from my run, so it can be shown in this README.
+
 ## Data overview
 
 Three CSVs in `data/` (weekly Walmart retail data). Dates are day-first (`dd/mm/yyyy`); parse with `pd.to_datetime(..., format="%d/%m/%Y")`.
