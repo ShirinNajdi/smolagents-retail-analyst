@@ -1,5 +1,6 @@
 import pandas as pd
 
+
 def load_data(features_path: str, sales_path: str, stores_path: str) -> pd.DataFrame:
     """
     Load the features, sales, and stores data from CSV files.
@@ -19,6 +20,8 @@ def load_data(features_path: str, sales_path: str, stores_path: str) -> pd.DataF
     features['Date'] = pd.to_datetime(features['Date'], format='%d/%m/%Y')
     sales['Date'] = pd.to_datetime(sales['Date'], format='%d/%m/%Y')
 
-    data = sales.merge(features, how='left', on=['Store', 'Date', 'IsHoliday']).merge(stores, how='left', on='Store')
+    data = sales.merge(features, how='left', on=['Store', 'Date', 'IsHoliday']).merge(
+        stores, how='left', on='Store'
+    )
 
     return data

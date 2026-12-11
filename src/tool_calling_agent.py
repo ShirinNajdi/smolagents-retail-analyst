@@ -1,10 +1,11 @@
+import json
 from pathlib import Path
 
-from smolagents import ToolCallingAgent, InferenceClientModel
+from dotenv import load_dotenv
+from smolagents import InferenceClientModel, ToolCallingAgent
+
 from data import load_data
 from tools import make_tools
-from dotenv import load_dotenv
-import json
 
 # Project root = parent of the src/ folder this file lives in
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -30,7 +31,8 @@ toolcalling_agent = ToolCallingAgent(
 
 questions = [
     'How much do sales increase in holiday weeks versus non-holiday weeks?',
-    'Do weeks with any active markdown have higher sales than weeks without?',]
+    'Do weeks with any active markdown have higher sales than weeks without?',
+]
 
 LOGS_DIR = PROJECT_ROOT / 'logs'
 LOGS_DIR.mkdir(exist_ok=True)
@@ -54,4 +56,3 @@ def ask(agent, question: str, index: int):
 
 for i, question in enumerate(questions, start=1):
     ask(toolcalling_agent, question, i)
-

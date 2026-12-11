@@ -1,11 +1,14 @@
+import json
 from pathlib import Path
 
-from smolagents import CodeAgent, InferenceClientModel, DuckDuckGoSearchTool
+import matplotlib
+from dotenv import load_dotenv
+from smolagents import CodeAgent, DuckDuckGoSearchTool, InferenceClientModel
+
 from data import load_data
 from tools import describe_dataset
-from dotenv import load_dotenv
-import json
-import matplotlib; matplotlib.use('Agg') 
+
+matplotlib.use('Agg')
 
 # Project root = parent of the src/ folder this file lives in
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -25,23 +28,32 @@ stores_path = DATA_DIR / 'stores data-set.csv'
 web_agent = CodeAgent(
     model=InferenceClientModel(model, flatten_messages_as_text=True),
     tools=[DuckDuckGoSearchTool()],
-    name = 'web_agent',
-    description = 'A code agent that can search the web for information to answer questions. use for any question about external context or real-world causes',
-    verbosity_level = 0,
-    max_steps = 5,
+    name='web_agent',
+    description='A code agent that can search the web for information to answer questions. use for any question about external context or real-world causes',
+    verbosity_level=0,
+    max_steps=5,
 )
 # Code agent
 code_agent = CodeAgent(
     model=InferenceClientModel(model, flatten_messages_as_text=True),
     tools=[describe_dataset],
-    additional_authorized_imports=['datetime', 'pandas', 'numpy', 'matplotlib', 'matplotlib.pyplot'],
+    additional_authorized_imports=[
+        'datetime',
+        'pandas',
+        'numpy',
+        'matplotlib',
+        'matplotlib.pyplot',
+    ],
     managed_agents=[web_agent],
-    name = 'multi_agent',
+    name='multi_agent',
 )
 
 data = load_data(features_path, sales_path, stores_path)
 
-questions = ["Why might sales spike in the last weeks of November and December in US retail, and does this dataset show it? "]
+questions = [
+    'Why might sales spike in the last weeks of November and December in US retail, and does this dataset show it? '
+]
+
 
 def ask(agent, question: str, index: int):
     """Run one question on a fresh memory and save its step-by-step log as JSON."""

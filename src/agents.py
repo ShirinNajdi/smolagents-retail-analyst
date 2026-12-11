@@ -1,11 +1,14 @@
+import json
 from pathlib import Path
 
+import matplotlib
+from dotenv import load_dotenv
 from smolagents import CodeAgent, InferenceClientModel
+
 from data import load_data
 from tools import describe_dataset
-from dotenv import load_dotenv
-import json
-import matplotlib; matplotlib.use('Agg') 
+
+matplotlib.use('Agg')
 
 # Project root = parent of the src/ folder this file lives in
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -24,8 +27,14 @@ stores_path = DATA_DIR / 'stores data-set.csv'
 code_agent = CodeAgent(
     model=InferenceClientModel(model, flatten_messages_as_text=True),
     tools=[describe_dataset],
-    additional_authorized_imports=['datetime', 'pandas', 'numpy', 'matplotlib', 'matplotlib.pyplot'],
-    name = 'code_agent',
+    additional_authorized_imports=[
+        'datetime',
+        'pandas',
+        'numpy',
+        'matplotlib',
+        'matplotlib.pyplot',
+    ],
+    name='code_agent',
 )
 
 data = load_data(features_path, sales_path, stores_path)
@@ -35,7 +44,7 @@ questions = [
     'How much do sales increase in holiday weeks versus non-holiday weeks?',
     'Which 5 departments have the most volatile weekly sales?',
     'Do weeks with any active markdown have higher sales than weeks without?',
-    f'Plot total weekly sales for one store and save the figure to {PROJECT_ROOT}/outputs'
+    f'Plot total weekly sales for one store and save the figure to {PROJECT_ROOT}/outputs',
 ]
 
 LOGS_DIR = PROJECT_ROOT / 'logs'
@@ -60,4 +69,3 @@ def ask(agent, question: str, index: int):
 
 for i, question in enumerate(questions, start=1):
     ask(code_agent, question, i)
-

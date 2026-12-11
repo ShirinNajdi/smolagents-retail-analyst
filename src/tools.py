@@ -17,21 +17,22 @@ def describe_dataset(data: Any) -> str:
         str: A text summary of the dataset.
     """
     if not isinstance(data, pd.DataFrame):
-        return f"Expected a pandas DataFrame, got {type(data).__name__}."
+        return f'Expected a pandas DataFrame, got {type(data).__name__}.'
 
     parts = [
-        f"Shape: {data.shape[0]} rows x {data.shape[1]} columns",
-        "Columns and dtypes:\n" + data.dtypes.to_string(),
-        "Missing values per column:\n" + data.isna().sum().to_string(),
-        "Sample rows:\n" + data.head(5).to_string(),
-        "Numeric summary:\n" + data.describe().T.to_string(),
+        f'Shape: {data.shape[0]} rows x {data.shape[1]} columns',
+        'Columns and dtypes:\n' + data.dtypes.to_string(),
+        'Missing values per column:\n' + data.isna().sum().to_string(),
+        'Sample rows:\n' + data.head(5).to_string(),
+        'Numeric summary:\n' + data.describe().T.to_string(),
     ]
-    return "\n\n".join(parts)
+    return '\n\n'.join(parts)
+
 
 @tool
 def group_mean(data: pd.DataFrame, column: str, by: str) -> str:
     """Calculates the average of a numeric column grouped by a categorical column.
-    
+
     Args:
         data (pd.DataFrame): The DataFrame containing the data.
         column (str): The name of the numeric column to average.
