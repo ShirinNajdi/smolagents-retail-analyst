@@ -1,123 +1,53 @@
-# Assignment: Retail Sales Analyst Agent (smolagents)
+# Assignment: Retail Sales Analyst Agent
 
-A small project to consolidate the smolagents unit of the Hugging Face Agents Course.
-You build an agent that answers questions about retail sales and markdown (discount) data by writing and running pandas code.
+Build an agent with smolagents that answers questions about retail sales data by writing and running pandas code. This project consolidates the smolagents unit of the Hugging Face Agents Course.
 
-**Estimated time:** 3-5 hours
-**Dataset:** Kaggle, "Retail Data Analytics", historical weekly sales for 45 stores, with markdown (promotion) and macro-economic features.
+**Dataset:** [Retail Data Analytics](https://www.kaggle.com/datasets/manjeetsingh/retaildataset) (Kaggle): weekly sales for 45 stores, with markdown (promotion) and macro-economic features.
 
----
+## Learning goals
 
-## 1. Learning goals
+- Explain how a `CodeAgent` works, and when to prefer a `ToolCallingAgent`.
+- Write custom tools with `@tool`.
+- Restrict what generated code may import.
+- Compose agents: a manager that delegates to a managed agent.
+- Pass data to an agent without putting it in the prompt.
+- Configure a model with `InferenceClientModel` without leaking the API key.
 
-After this assignment you should be able to explain, and show in code:
+## Tasks
 
-1. How a `CodeAgent` works (it writes Python as its action) and when to prefer a `ToolCallingAgent`.
-2. How to define a custom tool with `@tool` (type hints and docstring matter, because the LLM reads them).
-3. How to control what generated code may import and access (`additional_authorized_imports`).
-4. How to compose agents: a manager agent that delegates to a managed agent.
-5. How to pass data into an agent without pasting it into the prompt (`additional_args`).
-6. How to configure a model through `InferenceClientModel` and a Hugging Face token without leaking the key.
+**A. Explore the data.** Load and merge the three tables in pandas, without an agent. Report the row counts, date range, number of stores and departments, how complete the markdown columns are, and one property of the data that could mislead an analyst.
 
----
+**B. `CodeAgent`.** Give the agent the merged DataFrame through `additional_args`, allow only the imports it needs, and add a `describe_dataset` tool. Have it answer:
 
-## 2. Setup
+1. Which store type has the highest average weekly sales?
+2. How much do sales increase in holiday weeks versus non-holiday weeks?
+3. Which 5 departments have the most volatile weekly sales?
+4. Do weeks with any active markdown have higher sales than weeks without?
+5. Plot total weekly sales for one store and save the figure.
 
-1. Create a Kaggle account and download the dataset from `kaggle.com/datasets/manjeetsingh/retaildataset`.
-   Expected files (verify after download): a stores file, a sales file, and a features file.
-2. Put the CSVs in `data/`. **Do not commit them** until you have checked the dataset's licence on its Kaggle page. Add `data/` to `.gitignore` and describe the download in the README instead.
-3. Create a Hugging Face fine-grained token with permission to call Inference Providers. Store it as `HF_TOKEN` in a local `.env` file. Add `.env` to `.gitignore` and commit a `.env.example` with a placeholder.
-4. `pip install "smolagents[toolkit]" pandas matplotlib python-dotenv`
-5. Run a one-line "hello" call against your model before building anything. Check your Hugging Face usage page afterwards so you know what a run costs.
+Verify at least three answers in plain pandas.
 
----
+**C. Inspect the agent.** Save the step-by-step logs. For one run, identify the thought, the action and the observation, and find a step where the agent corrected itself.
 
-## 3. Tasks
+**D. Multi-agent.** Add a web-search agent as a managed agent of the analyst. Ask: *"Why might sales spike in the last weeks of November and December in US retail, and does this dataset show it?"* Evaluate whether the manager delegates sensibly, and what changes that.
 
-### Part A: Explore the data yourself (30 min, no agent)
-Load and merge the three tables in pandas. Write down in the README:
-- Row counts, date range, number of stores and departments.
-- Which markdown columns are mostly empty, and from which date they start.
-- One thing in the data that could mislead an analyst (for example negative sales, or missing markdowns being treated as zero).
+**E. `CodeAgent` vs `ToolCallingAgent`.** Answer questions 2 and 4 with a `ToolCallingAgent`, exposing the pandas operations as tools. Compare the two agents on steps, correctness, setup effort and limitations.
 
-You need this so you can tell later whether the agent's answers are right.
+## Deliverables
 
-### Part B: First agent, `CodeAgent` (1 h)
-- Build a `CodeAgent` with `InferenceClientModel`.
-- Give it the merged DataFrame through `additional_args`, and allow only `pandas`, `numpy` and `matplotlib` as extra imports.
-- Add one custom tool, `describe_dataset()`, that returns the column names, dtypes, date range and a few rows.
-- Make it answer these five questions:
-  1. Which store type has the highest average weekly sales?
-  2. How much do sales increase in holiday weeks versus non-holiday weeks?
-  3. Which 5 departments have the most volatile weekly sales?
-  4. Do weeks with any active markdown have higher sales than weeks without? (Note how it handles the missing-data problem from Part A.)
-  5. Plot total weekly sales for one store and save the figure to `outputs/`.
-- Verify at least three answers yourself in plain pandas. Record any wrong or suspicious answers in the README.
+A public GitHub repository containing the source code (data loading, tools, agents), a `requirements.txt`, a `.env.example`, and a README with:
 
-### Part C: Inspect the agent (30 min)
-- Print or save the agent's step-by-step logs for one question.
-- In the README, explain in your own words: what is the "thought", what is the "action", and what is the "observation" in your run?
-- Find one case where the first attempt failed and the agent corrected itself, or write why you could not find one.
+- setup and run instructions that work on a clean machine;
+- the answers to the five questions and how they were verified;
+- the findings for Parts C–E;
+- short answers to the reflection questions.
 
-### Part D: Multi-agent (1 h)
-- Create a second agent with `DuckDuckGoSearchTool` and a clear `name` and `description`.
-- Make your analyst the manager and give it that agent in `managed_agents`.
-- Ask: "Why might sales spike in the last weeks of November and December in US retail, and does this dataset show it?" The manager should use the search agent for the *why* and pandas for the *does the data show it*.
-- In the README: did the manager delegate sensibly? Show one case where it did not and what you changed in the descriptions to fix it.
+No secrets and no raw data in the repository.
 
-### Part E: `CodeAgent` vs `ToolCallingAgent` (30 min)
-Run question 2 and question 4 with a `ToolCallingAgent`. For that you need to expose the pandas operations as tools, for example `group_mean(column, by)`. Compare in a short table: number of steps, correctness, how easy it was to set up, and what the agent could not do.
+## Reflection questions
 
----
-
-## 4. Deliverables (in your GitHub repo)
-
-```
-smolagents-retail-analyst/
-├── README.md          # overview, setup, how to run, results, reflections
-├── .env.example
-├── .gitignore         # .env, data/, outputs/, __pycache__/
-├── requirements.txt
-├── src/
-│   ├── data.py        # load + merge
-│   ├── tools.py       # describe_dataset and any other @tool
-│   └── agents.py      # model, analyst, search agent, manager
-├── run_demo.py        # runs the five questions and writes outputs/
-└── outputs/           # (not committed) logs and figures
-```
-
-README must contain:
-- What the project does, in 3 sentences.
-- Setup steps that work on a clean machine.
-- Table of the five questions, the agent's answer, and whether you verified it.
-- Short answers to the reflection questions below.
-
----
-
-## 5. Reflection questions (answer in the README, 2-4 sentences each)
-
-1. What is the main risk of letting an agent execute generated code, and what did you do to limit it?
-2. Why does the docstring of a `@tool` matter more than the function body for the agent?
-3. When would you choose `ToolCallingAgent` over `CodeAgent`?
-4. What failed most often: the model, the prompt, the tools, or the data? How could you tell?
-5. Which model did you use, what did a typical run cost, and would you change it?
-
----
-
-## 6. Grading checklist (self-assessment)
-
-- [ ] Runs end to end from a fresh clone, following only the README.
-- [ ] No secrets in the repo or in the git history.
-- [ ] At least three agent answers checked against plain pandas.
-- [ ] Custom tool has type hints and a docstring with an `Args:` section.
-- [ ] Authorized imports are limited to what is needed.
-- [ ] Multi-agent run shown with logs.
-- [ ] `CodeAgent` vs `ToolCallingAgent` comparison table present.
-- [ ] Reflection questions answered honestly, including what did not work.
-
-## 7. Stretch goals (optional)
-
-- Add a retrieval step: index a short markdown "data dictionary" and let the agent look up column meanings.
-- Build a small Gradio or Streamlit front end.
-- Add a simple evaluation: 10 questions with known answers, and report the agent's accuracy over 3 runs.
-- Swap in a different model and compare accuracy and cost on the same questions.
+1. What is the main risk of letting an agent execute generated code, and how did you limit it?
+2. Why does a tool's docstring matter more than its function body?
+3. When would you choose a `ToolCallingAgent` over a `CodeAgent`?
+4. What failed most often: the model, the prompt, the tools or the data? How could you tell?
+5. Which model did you use, and would you change it?
