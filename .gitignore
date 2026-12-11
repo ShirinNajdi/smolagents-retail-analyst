@@ -225,3 +225,10 @@ __marimo__/
 # env params
 .env.local
 
+# project data and run artefacts (Kaggle data is not redistributed; see README)
+data/
+logs/
+outputs/
+
+# Notebooks
+*.ipynb
