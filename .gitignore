@@ -232,3 +232,6 @@ outputs/
 
 # Notebooks
 *.ipynb
+
+# macOS
+.DS_Store

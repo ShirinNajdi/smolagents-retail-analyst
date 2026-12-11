@@ -2,7 +2,7 @@
 
 An agent that answers questions about weekly Walmart sales and markdown (promotion) data by writing and running pandas code. It is built with [smolagents](https://github.com/huggingface/smolagents) as an exercise for the Hugging Face Agents Course. The repo compares a `CodeAgent`, a `ToolCallingAgent` and a manager agent that delegates web search to a second agent.
 
-The full task description is in [ASSIGNMENT.md](ASSIGNMENT.md). The sections below follow its Parts A–E. The stretch goals were not done.
+The full task description is in [ASSIGNMENT.md](ASSIGNMENT.md). The sections below follow its Parts A–E.
 
 ## Setup
 
@@ -71,7 +71,7 @@ Each answer was checked against plain pandas. Logs: `logs/question_0N_code_agent
 | 2 | Holiday vs non-holiday uplift | +1,134.38 | 2 | ✅ 17,036 vs 15,901 = **+7.1%**. The agent gave only the absolute difference. |
 | 3 | 5 most volatile departments | 92, 72, 95, 90, 7 | 2 | ⚠️ Correct for standard deviation, which favours big departments. By coefficient of variation the top 5 are 59, 99, 18, 56, 78. The agent used standard deviation but didn't say so in its answer. |
 | 4 | Do weeks with any markdown have higher sales? | Yes (16,177 vs 15,872) | 3 | ❌ The numbers are right, but the conclusion is misleading. See below. |
-| 5 | Plot weekly sales for one store | [`outputs/total_weekly_sales_store_1.png`](outputs/total_weekly_sales_store_1.png) | 2 | ✅ Store 1, 2010-02 → 2012-10, with the Thanksgiving and Christmas peaks visible. |
+| 5 | Plot weekly sales for one store | [`docs/total_weekly_sales_store_1.png`](docs/total_weekly_sales_store_1.png) | 2 | ✅ Store 1, 2010-02 → 2012-10, with the Thanksgiving and Christmas peaks visible. |
 
 **Question 4.** The agent marked a row as "with markdown" whenever any `MarkDown` value was present, and it never looked at the missing-data pattern. A value is present only from 2011-11-11 onwards, and from that date every row has at least one. So "with" vs "without" really compares 2011-11 → 2012-10 with 2010-02 → 2011-11, and the question can't be answered with this data. Only a human who knows the data (Part A) can see this: the code ran without any error.
 
